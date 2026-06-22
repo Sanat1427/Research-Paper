@@ -1,0 +1,44 @@
+{
+  "paper": "Kim & Park (2025) Sensors 25(12):3662",
+  "psd": {
+    "method": "FFT (NOT Welch)",
+    "equation": "P(f) = (1/M) |sum x[n] exp(-j2pi f n / M)|^2",
+    "ce_threshold": 1e-6
+  },
+  "skewness_selection": {
+    "smoothing_overlap": 1,
+    "delta_threshold": 1e-4,
+    "segmentation": "argmax sum(segment skewness)"
+  },
+  "fpt": {
+    "baseline_points": 200,
+    "threshold": "mu + 3*sigma"
+  },
+  "rul_label": {
+    "before_fpt": 1.0,
+    "after_fpt": "linear 1 -> 0 until EOL"
+  },
+  "model": {
+    "sequence_length": 200,
+    "input_features": ["current_ash_hi", "zscore_ash_hi", "minmax_ash_hi"],
+    "system_hi_shape": [200, 2],
+    "encoder": "LSTM -> MultiHeadAttention -> TransformerEncoder",
+    "decoder_input_shape": [200, 4],
+    "lstm_hidden": 64,
+    "d_model": 64,
+    "nhead": 4,
+    "encoder_layers": 2,
+    "decoder_layers": 2
+  },
+  "training": {
+    "pretrain_epochs": 100,
+    "transfer_epochs": 50,
+    "learning_rate": 0.001,
+    "loss": "MSE",
+    "batch_size": 32
+  },
+  "datasets": {
+    "nasa_ims_fs_hz": 20480,
+    "phm2012_fs_hz": 25600
+  }
+}
